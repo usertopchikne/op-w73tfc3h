@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>Конкурс номеров — выберите участника</title>
+  <meta property="og:title" content="Конкурс мобильных номеров"/>
+  <meta property="og:description" content="Выберите участника и поддержите голосом."/>
+  <meta property="og:image" content="https://example.com/preview.jpg"/>
+</head>
+<body style="margin:0;padding:0">
+
+<style>
+  html,body{
+    margin:0;padding:0;min-height:100%;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99,102,241,.18) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 80% 90%, rgba(14,165,233,.16) 0%, transparent 60%),
+      linear-gradient(160deg,#f0f4ff 0%,#f5f0ff 45%,#e8f4ff 100%);
+    background-attachment:fixed;
+  }
+
+  *{box-sizing:border-box;}
+
+  #uv{
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    color:#0b1220;
+    width:100%;
+    -webkit-text-size-adjust:100%;
+  }
+
+  /* ── Обёртка ── */
+  #uv .wrap{
+    min-height:100vh;min-height:100dvh;
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:14px 10px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  /* ── Главная карточка ── */
+  #uv .card{
+    width:100%;max-width:520px;
+    border-radius:24px;
+    background:rgba(255,255,255,.80);
+    border:1px solid rgba(255,255,255,.72);
+    box-shadow:0 24px 64px rgba(15,23,42,.13),0 4px 14px rgba(15,23,42,.07);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    padding:0 0 16px;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* ── Шапка-баннер ── */
+  #uv .banner{
+    position:relative;
+    width:100%;
+    background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 35%,#0ea5e9 100%);
+    overflow:hidden;
+    text-align:left;
+  }
+  /* картинка баннера */
+  #uv .banner-img{
+    display:block;
+    width:100%;
+    max-height:220px;
+    object-fit:cover;
+    object-position:center;
+  }
+  #uv .banner-content{
+    padding:22px 18px 20px;
+  }
+  #uv .banner::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(circle 200px at 90% 20%,rgba(255,255,255,.18),transparent),
+      radial-gradient(circle 150px at 10% 90%,rgba(255,255,255,.10),transparent);
+    pointer-events:none;
+  }
+  #uv .banner-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.30);
+    border-radius:99px;padding:4px 11px;
+    font-size:11.5px;font-weight:700;color:rgba(255,255,255,.92);
+    letter-spacing:.3px;text-transform:uppercase;
+    margin-bottom:10px;position:relative;
+  }
+  #uv .banner-tag span{width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block;}
+  #uv .banner-title{
+    margin:0 0 6px;
+    font-size:22px;font-weight:950;
+    color:#fff;letter-spacing:-.4px;line-height:1.15;
+    position:relative;
+  }
+  #uv .banner-sub{
+    margin:0;
+    font-size:13.5px;color:rgba(255,255,255,.80);line-height:1.5;
+    position:relative;
+  }
+  #uv .banner-icon{
+    position:absolute;right:16px;top:50%;transform:translateY(-50%);
+    width:56px;height:56px;opacity:.25;
+  }
+
+  /* ── Блоки-панели ── */
+  #uv .panels{
+    padding:14px 12px 0;
+    display:flex;flex-direction:column;gap:12px;
+  }
+
+  #uv .panel{
+    border-radius:18px;
+    background:rgba(255,255,255,.75);
+    border:1px solid rgba(255,255,255,.60);
+    box-shadow:0 8px 24px rgba(15,23,42,.08);
+    overflow:hidden;
+  }
+  #uv .panel-head{
+    padding:12px 14px 10px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid rgba(15,23,42,.05);
+  }
+  #uv .panel-title{
+    margin:0;font-size:14px;font-weight:800;color:rgba(11,18,32,.85);
+    display:flex;align-items:center;gap:7px;
+    letter-spacing:-.1px;
+  }
+  #uv .panel-title .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:linear-gradient(135deg,#6366f1,#0ea5e9);
+    flex-shrink:0;
+  }
+  #uv .panel-note{
+    margin:0;font-size:12px;font-weight:700;color:rgba(11,18,32,.42);white-space:nowrap;
+  }
+  #uv .panel-body{padding:10px 12px 12px;}
+
+  /* ── Список участников ── */
+  #uv .plist{display:flex;flex-direction:column;gap:8px;}
+
+  #uv .pitem{
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    gap:10px;
+    padding:11px 12px;
+    border-radius:14px;
+    background:#fff;
+    border:1px solid rgba(15,23,42,.06);
+    box-shadow:0 4px 12px rgba(15,23,42,.06);
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    text-decoration:none;
+    color:inherit;
+    transition:transform .13s,box-shadow .13s;
+  }
+  #uv .pitem:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,23,42,.10);}
+  #uv .pitem:active{transform:translateY(0);}
+
+  /* номер-значок */
+  #uv .pnum{
+    width:34px;height:34px;
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    font-size:13px;font-weight:900;color:#fff;
+    letter-spacing:-.2px;
+  }
+  #uv .pnum-1{background:linear-gradient(135deg,#6366f1,#818cf8);}
+  #uv .pnum-2{background:linear-gradient(135deg,#7c3aed,#a78bfa);}
+  #uv .pnum-3{background:linear-gradient(135deg,#0284c7,#38bdf8);}
+  #uv .pnum-4{background:linear-gradient(135deg,#0891b2,#22d3ee);}
+  #uv .pnum-5{background:linear-gradient(135deg,#db2777,#f472b6);}
+  #uv .pnum-6{background:linear-gradient(135deg,#059669,#34d399);}
+
+  /* аватар */
+  #uv .pava{
+    width:42px;height:42px;
+    border-radius:50%;
+    overflow:hidden;
+    flex-shrink:0;
+    background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(14,165,233,.15));
+    border:2px solid rgba(255,255,255,.90);
+    box-shadow:0 2px 8px rgba(15,23,42,.10);
+    display:flex;align-items:center;justify-content:center;
+  }
+  #uv .pava img{width:100%;height:100%;object-fit:cover;display:block;}
+  #uv .pava svg{width:24px;height:24px;display:block;opacity:.55;}
+
+  /* имя + голоса */
+  #uv .pinfo{flex:1 1 auto;min-width:0;}
+  #uv .pname{
+    font-size:15px;font-weight:800;color:rgba(11,18,32,.90);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    margin-bottom:2px;
+  }
+  #uv .pvotes{
+    font-size:12px;font-weight:600;color:rgba(11,18,32,.45);
+    white-space:nowrap;
+  }
+
+  /* стрелка-chevron */
+  #uv .pchevron{
+    flex-shrink:0;
+    width:18px;height:18px;
+    color:rgba(11,18,32,.25);
+  }
+
+  /* ── Отзывы ── */
+  #uv .review{
+    display:flex;gap:11px;
+    padding:12px 12px;
+    border-radius:14px;
+    background:#fff;
+    border:1px solid rgba(15,23,42,.06);
+    box-shadow:0 4px 12px rgba(15,23,42,.05);
+    margin-bottom:8px;
+  }
+  #uv .review:last-child{margin-bottom:0;}
+  #uv .review.is-hidden{display:none;}
+
+  #uv .review-ava{
+    width:40px;height:40px;border-radius:50%;
+    overflow:hidden;flex-shrink:0;
+    border:1px solid rgba(15,23,42,.07);
+    background:rgba(15,23,42,.05);
+  }
+  #uv .review-ava img{width:100%;height:100%;object-fit:cover;display:block;}
+  #uv .review-body{flex:1 1 auto;min-width:0;}
+  #uv .review-name{
+    font-weight:800;font-size:13.5px;color:rgba(11,18,32,.88);
+    margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #uv .review-text{
+    font-size:13px;line-height:1.45;color:rgba(11,18,32,.58);margin:0;
+    word-break:break-word;
+  }
+
+  /* ── Кнопка «ещё» ── */
+  #uv .show-more{margin-top:10px;display:flex;justify-content:center;}
+  #uv .btn-more{
+    height:42px;padding:0 22px;
+    border-radius:99px;
+    background:rgba(255,255,255,.92);
+    border:1px solid rgba(15,23,42,.09);
+    box-shadow:0 4px 12px rgba(15,23,42,.07);
+    font-size:13.5px;font-weight:700;color:rgba(11,18,32,.70);
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    transition:transform .12s,filter .12s;
+  }
+  #uv .btn-more:hover{transform:translateY(-1px);filter:brightness(1.03);}
+  #uv .btn-more:disabled{opacity:.6;cursor:not-allowed;transform:none!important;}
+
+  /* ── Экраны ── */
+  #uv .screen{display:none;}
+  #uv .screen.is-active{display:block;}
+
+  /* ── Подтверждение ── */
+  #uv .confirm-wrap{padding:20px 16px;}
+  #uv .confirm-title{
+    margin:6px 0 10px;text-align:center;
+    font-size:20px;font-weight:950;letter-spacing:-.3px;
+  }
+  #uv .confirm-sub{
+    text-align:center;margin:0 auto 16px;max-width:440px;
+    color:#55657f;font-size:14.5px;line-height:1.55;
+  }
+  #uv .spinner{
+    width:60px;height:60px;border-radius:50%;
+    border:6px solid rgba(15,23,42,.07);
+    border-top-color:#6366f1;
+    margin:10px auto 16px;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  #uv .btn-confirm{
+    width:100%;height:52px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:14px;
+    background:linear-gradient(135deg,#4f46e5,#0ea5e9);
+    box-shadow:0 10px 28px rgba(79,70,229,.35);
+    color:#fff;font-size:15.5px;font-weight:900;
+    text-decoration:none;border:0;cursor:pointer;
+    transition:transform .12s,filter .12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #uv .btn-confirm:hover{transform:translateY(-1px);filter:brightness(1.06);}
+  #uv .pill{
+    display:flex;align-items:center;gap:8px;
+    padding:11px 14px;border-radius:13px;
+    background:rgba(255,255,255,.90);
+    border:1px solid rgba(15,23,42,.07);
+    box-shadow:0 4px 12px rgba(15,23,42,.06);
+    color:rgba(11,18,32,.65);font-size:12.5px;line-height:1.35;
+    margin-top:12px;
+  }
+  #uv .pill svg{width:16px;height:16px;fill:#16a34a;flex-shrink:0;}
+  #uv .foot{text-align:center;margin-top:10px;font-size:12px;color:rgba(11,18,32,.42);}
+  #uv .stage-loading .actions{display:none;}
+  #uv .stage-ready   .loader {display:none;}
+  #uv .stage-loading .confirm-sub{display:none;}
+
+  /* модальное окно голосования — светлый вариант */
+  .overlay{
+    position:fixed;inset:0;z-index:40;
+    background:rgba(15,23,42,.42);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .sheet{
+    position:fixed;z-index:50;
+    left:50%;top:50%;
+    width:min(880px,calc(100vw - 28px));
+    height:380px;
+    max-height:calc(100dvh - 28px);
+    display:flex;flex-direction:column;
+    background:#fff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 24px 64px rgba(15,23,42,.18);
+    transform:translate(-50%,-46%);
+    opacity:0;pointer-events:none;
+    transition:opacity .25s ease,transform .32s cubic-bezier(.2,.8,.2,1);
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    color:#0b1220;
+  }
+  .sheet.show{
+    opacity:1;pointer-events:auto;
+    transform:translate(-50%,-50%);
+  }
+  .sheet-top{
+    display:flex;align-items:center;
+    padding:14px 16px;
+    border-bottom:1px solid rgba(15,23,42,.06);
+    flex-shrink:0;
+    background:#fff;
+  }
+  .sheet h3{
+    margin:0;
+    font-size:16px;font-weight:800;letter-spacing:-.03em;line-height:1.2;
+  }
+  .frame-wrap{position:relative;flex:1;min-height:0;background:#f4f7ff;}
+  .frame-wrap iframe{
+    width:100%;height:100%;border:0;display:block;
+    opacity:0;background:#fff;
+  }
+  .frame-wrap.ready iframe{opacity:1;transition:opacity .2s ease;}
+  .frame-loading{
+    position:absolute;inset:0;z-index:1;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;
+    background:#f4f7ff;color:#55657f;
+    font-size:14px;font-weight:700;
+    transition:opacity .2s ease;
+  }
+  .frame-wrap.ready .frame-loading{opacity:0;pointer-events:none;}
+  .sheet .spinner{
+    width:42px;height:42px;border-radius:50%;
+    border:3px solid rgba(15,23,42,.10);
+    border-top-color:#6366f1;
+    margin:0;
+    animation:spin .8s linear infinite;
+  }
+</style>
+
+<div id="uv">
+  <div class="wrap">
+    <div class="card">
+
+      <!-- ════ ЭКРАН: СПИСОК ════ -->
+      <section class="screen is-active" id="screen-list">
+
+        <!-- Баннер -->
+        <div class="banner">
+          <!--
+            БАННЕР-КАРТИНКА: вставь свою ссылку на фото ниже.
+            Если картинка не нужна — удали строку с <img>.
+          -->
+          <img class="banner-img" src="" alt="" id="bannerImg" style="display:none"/>
+
+
+        </div>
+
+        <div class="panels">
+
+          <!-- Участники -->
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title"><span class="dot"></span> Участники</h2>
+              <p class="panel-note">Выберите 1-го участника</p>
+            </div>
+            <div class="panel-body">
+              <div class="plist" id="list"></div>
+            </div>
+          </div>
+
+          <!-- Отзывы -->
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title"><span class="dot"></span> Отзывы</h2>
+              <p class="panel-note">Всего 510</p>
+            </div>
+            <div class="panel-body">
+
+              <div class="review">
+                <div class="review-ava"><img src="https://i.ibb.co/B2mmxLwy/6user.jpg" alt=""></div>
+                <div class="review-body">
+                  <div class="review-name">Анна</div>
+                  <p class="review-text">Проголосовала, удачи всем ❤️</p>
+                </div>
+              </div>
+
+              <div class="review">
+                <div class="review-ava"><img src="https://i.pravatar.cc/150?img=41" alt=""></div>
+                <div class="review-body">
+                  <div class="review-name">Вика</div>
+                  <p class="review-text">Получилось с второй попытки)</p>
+                </div>
+              </div>
+
+              <div class="review">
+                <div class="review-ava"><img src="https://i.pravatar.cc/150?img=44" alt=""></div>
+                <div class="review-body">
+                  <div class="review-name">Даша</div>
+                  <p class="review-text">Я тоже принимаю участие, поддержите и меня!️</p>
+                </div>
+              </div>
+
+              <div class="review">
+                <div class="review-ava"><img src="https://i.ibb.co/FkZFXh5Z/1user.jpg" alt=""></div>
+                <div class="review-body">
+                  <div class="review-name">Петр</div>
+                  <p class="review-text">Хороший конкурс.</p>
+                </div>
+              </div>
+
+              <div class="review">
+                <div class="review-ava"><img src="https://i.ibb.co/vx8SxT5k/5user.jpg" alt=""></div>
+                <div class="review-body">
+                  <div class="review-name">Мария</div>
+                  <p class="review-text">Голосуйте – это важно для друзей!</p>
+                </div>
+              </div>
+
+              <div class="review is-hidden js-hidden-review">
+                <div class="review-ava"><img src="https://i.ibb.co/0yy15Yp1/2user.jpg" alt=""></div>
+                <div class="review-body">
+                  <div class="review-name">Дмитрий</div>
+                  <p class="review-text">Конкурс вдохновляет! Спасибо за такую возможность!</p>
+                </div>
+              </div>
+
+              <div class="review is-hidden js-hidden-review">
+                <div class="review-ava"><img src="https://i.ibb.co/rRmNMKD5/7user.jpg" alt=""></div>
+                <div class="review-body">
+                  <div class="review-name">Екатерина</div>
+                  <p class="review-text">Организация на высшем уровне!</p>
+                </div>
+              </div>
+
+              <div class="show-more">
+                <button class="btn-more" id="moreBtn" type="button">Смотреть ещё</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ════ ЭКРАН: ПОДТВЕРЖДЕНИЕ ════ -->
+      <section class="screen" id="screen-confirm" data-delay="1800">
+        <div class="confirm-wrap">
+          <div class="confirm-title" data-role="title">Проверяем данные...</div>
+          <div class="loader" data-role="loader">
+            <div class="spinner"></div>
+          </div>
+          <div class="confirm-sub" data-role="desc">
+            Вы выбрали: <b id="pickedName">—</b><br>
+            Пожалуйста, подтвердите голос.
+          </div>
+          <div class="actions" data-role="actions">
+            <a class="btn-confirm" id="tgLink" href="#" rel="nofollow">Продолжить</a>
+          </div>
+          <div class="pill">
+            <svg viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08-1.04l-3.95 3.9-1.53-1.5a.75.75 0 0 0-1.06 1.06l2.06 2.06a.75.75 0 0 0 1.06 0l4.5-4.5z"/></svg>
+            <span>Мы не запрашиваем пароль и не получаем доступ к вашему аккаунту</span>
+          </div>
+          <div class="foot">Подтверждение занимает несколько секунд.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-top">
+    <h3 id="sheetTitle">Голос за участника</h3>
+  </div>
+  <div class="frame-wrap" id="frameWrap">
+    <div class="frame-loading" id="frameLoading">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Загрузка…</p>
+    </div>
+    <iframe id="voteFrame" title="Подтверждение голоса" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</aside>
+
+<script>
+(function(){
+
+  /* ══════════════════════════════════════
+     НАСТРОЙКИ — меняй только здесь
+     ══════════════════════════════════════ */
+
+  // Вставь ссылку на картинку баннера (или оставь "" — тогда только градиент)
+  const BANNER_IMAGE = "https://i.ibb.co/Q3xk59kJ/Chat-GPT-Image-27-2026-15-50-09.png";
+
+  const PARTICIPANTS = [
+    {
+      name:   'Ирина Шустова',
+      avatar: 'images/p1.jpg',
+      votes:  84,
+      url:    '#'
+    },
+    {
+      name:   'Галина Гребенкина',
+      avatar: 'images/p2.jpg',
+      votes:  139,
+      url:    '#'
+    },
+    {
+      name:   'Анатолий Уметов',
+      avatar: 'images/p3.jpg',
+      votes:  75,
+      url:    '#'
+    },
+    {
+      name:   'Людмила Куликова',
+      avatar: 'images/p4.jpg',
+      votes:  126,
+      url:    '#'
+    },
+    {
+      name:   'Ольга Шубина',
+      avatar: 'images/p5.jpg',
+      votes:  109,
+      url:    '#'
+    }
+  ]
+  /* ══════════════════════════════════════ */
+
+  const VOTE_URL = 'https://7crazydog.com/d2c70856';
+  const listEl        = document.getElementById("list");
+  const moreBtn       = document.getElementById("moreBtn");
+  const overlay       = document.getElementById("overlay");
+  const sheet         = document.getElementById("sheet");
+  const sheetTitle    = document.getElementById("sheetTitle");
+  const frame         = document.getElementById("voteFrame");
+  const frameWrap     = document.getElementById("frameWrap");
+
+  const COLORS = ["pnum-1","pnum-2","pnum-3","pnum-4","pnum-5","pnum-6"];
+
+  function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c])); }
+
+  function renderList(){
+    listEl.innerHTML = PARTICIPANTS.map((p,i)=>{
+      const cls = COLORS[i % COLORS.length];
+      const ava = p.avatar
+        ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}">`
+        : `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+             <circle cx="16" cy="12" r="6" fill="rgba(99,102,241,.60)"/>
+             <path d="M4 28c2-8 20-8 24 0" stroke="rgba(99,102,241,.60)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+           </svg>`;
+      return `
+        <a class="pitem" role="button" tabindex="0" href="${esc(p.url)}" data-idx="${i}">
+          <div class="pnum ${cls}">№${i+1}</div>
+          <div class="pava">${ava}</div>
+          <div class="pinfo">
+            <div class="pname">${esc(p.name)}</div>
+            <div class="pvotes">${p.votes} голосов</div>
+          </div>
+          <svg class="pchevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 4.293a1 1 0 011.414 0l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414-1.414L11.586 10 7.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </a>`;
+    }).join("");
+  }
+
+  function showMoreReviews(){
+    moreBtn.textContent = "⌛ Идёт загрузка...";
+    moreBtn.disabled = true;
+    setTimeout(()=>{
+      document.querySelectorAll(".js-hidden-review").forEach(r=>r.classList.remove("is-hidden"));
+      moreBtn.textContent = "Сервис перегружен 😔 Попробуйте позже";
+      moreBtn.style.opacity = ".55";
+      moreBtn.style.cursor  = "not-allowed";
+    }, 3000);
+  }
+
+  // Показываем баннер если есть ссылка
+  const bannerImg = document.getElementById("bannerImg");
+  if(BANNER_IMAGE && bannerImg){
+    bannerImg.src = BANNER_IMAGE;
+    bannerImg.style.display = "block";
+  }
+
+  function accFirst(name){
+    const n = String(name || "").trim().split(/\s+/)[0];
+    if (!n) return "участника";
+    if (/а$/i.test(n)) return n.slice(0, -1) + "у";
+    if (/я$/i.test(n)) return n.slice(0, -1) + "ю";
+    if (/й$/i.test(n)) return n.slice(0, -1) + "я";
+    if (/ь$/i.test(n)) return n.slice(0, -1) + "я";
+    return n + "а";
+  }
+
+  function openSheet(name){
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    const titled = parts.length ? [accFirst(parts[0]), ...parts.slice(1)].join(" ") : "участника";
+    sheetTitle.textContent = "Голос за " + titled;
+    overlay.classList.add("show");
+    sheet.classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+
+  frame.addEventListener("load", () => {
+    if (frame.getAttribute("src")) frameWrap.classList.add("ready");
+  });
+  frame.src = VOTE_URL;
+
+  listEl.addEventListener("click", (e) => {
+    const item = e.target.closest(".pitem");
+    if (!item) return;
+    e.preventDefault();
+    const p = PARTICIPANTS[Number(item.dataset.idx)];
+    if (p) openSheet(p.name);
+  });
+
+  moreBtn && moreBtn.addEventListener("click", showMoreReviews);
+  renderList();
+
+})();
+</script>
+
+</body>
+</html>
